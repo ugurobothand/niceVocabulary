@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">素敵な語彙</string>
+    <string name="table_of_contents">目次</string>
+    <string name="settings">設定</string>
+    <string name="add_category">分類を追加</string>
+    <string name="add_main_category_title">新しい大分類を追加</string>
+    <string name="add_sub_category">小分類を追加</string>
+    <string name="word">単語</string>
+    <string name="back">戻る</string>
+    <string name="home">ホーム</string>
+    <string name="delete">削除</string>
+    <string name="add_word">単語を追加</string>
+    <string name="play">再生</string>
+    <string name="loop_play">ループ再生</string>
+    <string name="stop">停止</string>
+    <string name="no_words_in_category">この分類に単語がありません。</string>
+    <string name="previous">前へ</string>
+    <string name="next">次へ</string>
+    <string name="add_new_word_title">新しい単語を追加</string>
+    <string name="meaning">意味</string>
+    <string name="add">追加</string>
+    <string name="cancel">キャンセル</string>
+    <string name="category_name">分類名</string>
+    <string name="delete_word_title">単語を削除</string>
+    <string name="delete_word_confirmation">この単語を削除してもよろしいですか？</string>
+    <string name="export_database">データベースをエクスポート</string>
+    <string name="import_database">データベースをインポート</string>
+    <string name="new_main_category_default">新しい大分類</string>
+    <string name="new_sub_category_default">新しい小分類</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">不错的词汇</string>
+    <string name="table_of_contents">目录</string>
+    <string name="settings">设置</string>
+    <string name="add_category">添加分类</string>
+    <string name="add_main_category_title">添加新主分类</string>
+    <string name="add_sub_category">添加子分类</string>
+    <string name="word">单词</string>
+    <string name="back">返回</string>
+    <string name="home">主页</string>
+    <string name="delete">删除</string>
+    <string name="add_word">添加单词</string>
+    <string name="play">播放</string>
+    <string name="loop_play">循环播放</string>
+    <string name="stop">停止</string>
+    <string name="no_words_in_category">此分类中没有单词。</string>
+    <string name="previous">上一个</string>
+    <string name="next">下一个</string>
+    <string name="add_new_word_title">添加新单词</string>
+    <string name="meaning">意思</string>
+    <string name="add">添加</string>
+    <string name="cancel">取消</string>
+    <string name.="category_name">分类名称</string>
+    <string name="delete_word_title">删除单词</string>
+    <string name="delete_word_confirmation">你确定要删除这个单词吗？</string>
+    <string name="export_database">导出数据库</string>
+    <string name="import_database">导入数据库</string>
+    <string name="new_main_category_default">新主分类</string>
+    <string name="new_sub_category_default">新子分类</string>
+</resources>
