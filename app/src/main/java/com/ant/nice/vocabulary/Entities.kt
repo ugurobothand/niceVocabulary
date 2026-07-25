@@ -3,6 +3,7 @@ package com.ant.nice.vocabulary
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 
@@ -23,6 +24,7 @@ data class CategoryWithSubCategories(
 )
 
 @Entity(
+    indices = [Index("categoryId")],
     foreignKeys = [
         ForeignKey(
             entity = CategoryEntity::class,

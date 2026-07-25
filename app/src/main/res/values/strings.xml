@@ -14,6 +14,7 @@
     <string name="play">Play</string>
     <string name="loop_play">Loop Play</string>
     <string name="stop">Stop</string>
+    <string name="stop_on_current_word">Stop on Current Word</string>
     <string name="no_words_in_category">No words in this category.</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
@@ -28,4 +29,5 @@
     <string name="import_database">Import Database</string>
     <string name="new_main_category_default">New Main Category</string>
     <string name="new_sub_category_default">New Sub-category</string>
+    <string name="tts_japanese_not_available">Japanese TTS data is not installed. Please install it from Settings &gt; Language &amp; Input &gt; Text-to-Speech.</string>
 </resources>

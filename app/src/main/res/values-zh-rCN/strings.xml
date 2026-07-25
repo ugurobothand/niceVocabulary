@@ -14,6 +14,7 @@
     <string name="play">播放</string>
     <string name="loop_play">循环播放</string>
     <string name="stop">停止</string>
+    <string name="stop_on_current_word">停在当前单词</string>
     <string name="no_words_in_category">此分类中没有单词。</string>
     <string name="previous">上一个</string>
     <string name="next">下一个</string>
@@ -21,11 +22,12 @@
     <string name="meaning">意思</string>
     <string name="add">添加</string>
     <string name="cancel">取消</string>
-    <string name.="category_name">分类名称</string>
+    <string name="category_name">分类名称</string>
     <string name="delete_word_title">删除单词</string>
     <string name="delete_word_confirmation">你确定要删除这个单词吗？</string>
     <string name="export_database">导出数据库</string>
     <string name="import_database">导入数据库</string>
     <string name="new_main_category_default">新主分类</string>
     <string name="new_sub_category_default">新子分类</string>
+    <string name="tts_japanese_not_available">未安装日语TTS语音数据，请前往设置 &gt; 语言和输入法 &gt; 文字转语音进行安装。</string>
 </resources>

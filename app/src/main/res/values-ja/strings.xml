@@ -14,6 +14,7 @@
     <string name="play">再生</string>
     <string name="loop_play">ループ再生</string>
     <string name="stop">停止</string>
+    <string name="stop_on_current_word">現在の単語で停止</string>
     <string name="no_words_in_category">この分類に単語がありません。</string>
     <string name="previous">前へ</string>
     <string name="next">次へ</string>
@@ -28,4 +29,5 @@
     <string name="import_database">データベースをインポート</string>
     <string name="new_main_category_default">新しい大分類</string>
     <string name="new_sub_category_default">新しい小分類</string>
+    <string name="tts_japanese_not_available">日本語のTTSデータがインストールされていません。設定から音声合成をインストールしてください。</string>
 </resources>

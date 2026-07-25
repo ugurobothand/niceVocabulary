@@ -1,11 +1,15 @@
 package com.ant.nice.vocabulary
 
 import android.app.Application
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -21,10 +25,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayArrow
@@ -51,6 +57,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -217,8 +224,11 @@ fun WordScreen(navController: NavController, categoryId: Int) {
 
     val allWords by viewModel.allWords.collectAsState(initial = emptyList())
     val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
+    val categoryWordIndices = allWords.mapIndexedNotNull { index, word ->
+        if (word.categoryId == categoryId) index else null
+    }
 
-    var wordDisplayIndex by remember(allWords, categoryId) {
+    var wordDisplayIndex by remember(categoryId) {
         mutableStateOf(allWords.indexOfFirst { it.categoryId == categoryId })
     }
 
@@ -227,32 +237,51 @@ fun WordScreen(navController: NavController, categoryId: Int) {
 
     var showAddWordDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     val tts: TextToSpeech = remember {
         lateinit var ttsInstance: TextToSpeech
         ttsInstance = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                ttsInstance.language = Locale.JAPAN
+                val result = ttsInstance.setLanguage(Locale.JAPAN)
+                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    mainHandler.post {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.tts_japanese_not_available),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
             }
         }
         ttsInstance
     }
 
-    LaunchedEffect(allWords.size) {
-        if (wordDisplayIndex >= allWords.size && allWords.isNotEmpty()) {
-            wordDisplayIndex = allWords.size - 1
+    LaunchedEffect(allWords) {
+        val currentWord = allWords.getOrNull(wordDisplayIndex)
+        if (currentWord == null || currentWord.categoryId != categoryId) {
+            wordDisplayIndex = allWords.indexOfFirst { it.categoryId == categoryId }
         }
     }
 
-    tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-        override fun onStart(p0: String?) {}
-        override fun onError(p0: String?) {}
-        override fun onDone(p0: String?) {
-            if (isPlaying && allWords.isNotEmpty()) {
-                globalIndex = (globalIndex + 1) % allWords.size
+    val latestIsPlayingState = rememberUpdatedState(isPlaying)
+    val latestAllWordsState = rememberUpdatedState(allWords)
+
+    DisposableEffect(tts) {
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onError(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) {
+                mainHandler.post {
+                    if (latestIsPlayingState.value && latestAllWordsState.value.isNotEmpty()) {
+                        globalIndex = (globalIndex + 1) % latestAllWordsState.value.size
+                    }
+                }
             }
-        }
-    })
+        })
+        onDispose { tts.setOnUtteranceProgressListener(null) }
+    }
 
     val wordToDisplay = if (isPlaying) {
         allWords.getOrNull(globalIndex)
@@ -262,6 +291,7 @@ fun WordScreen(navController: NavController, categoryId: Int) {
 
     LaunchedEffect(isPlaying, wordToDisplay) {
         if (isPlaying && wordToDisplay != null) {
+            tts.setLanguage(Locale.JAPAN)
             tts.speak(wordToDisplay.japanese, TextToSpeech.QUEUE_FLUSH, null, "ID")
         }
     }
@@ -276,7 +306,16 @@ fun WordScreen(navController: NavController, categoryId: Int) {
 
     fun playWord(word: WordEntity?) {
         if (word != null) {
+            tts.setLanguage(Locale.JAPAN)
             tts.speak(word.japanese, TextToSpeech.QUEUE_FLUSH, null, "ID")
+        }
+    }
+
+    fun stopOnCurrentWord() {
+        if (isPlaying && wordToDisplay != null) {
+            wordDisplayIndex = globalIndex
+            isPlaying = false
+            tts.stop()
         }
     }
 
@@ -313,7 +352,7 @@ fun WordScreen(navController: NavController, categoryId: Int) {
                 title = { Text(stringResource(id = R.string.word)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, stringResource(id = R.string.back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(id = R.string.back))
                     }
                 },
                 actions = {
@@ -353,12 +392,20 @@ fun WordScreen(navController: NavController, categoryId: Int) {
                             val newIsPlaying = !isPlaying
                             if (newIsPlaying) {
                                 globalIndex = wordDisplayIndex
+                                isPlaying = true
+                            } else {
+                                stopOnCurrentWord()
                             }
-                            isPlaying = newIsPlaying
                         },
                         enabled = if (isPlaying) true else wordDisplayIndex != -1
                     ) {
                         Icon(if (isPlaying) Icons.Filled.Stop else Icons.Filled.Sync, stringResource(id = R.string.loop_play))
+                    }
+                    IconButton(
+                        onClick = { stopOnCurrentWord() },
+                        enabled = isPlaying && wordToDisplay != null
+                    ) {
+                        Icon(Icons.Filled.Stop, stringResource(id = R.string.stop_on_current_word))
                     }
                 }
             }
@@ -398,6 +445,10 @@ fun WordScreen(navController: NavController, categoryId: Int) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -423,22 +474,29 @@ fun WordScreen(navController: NavController, categoryId: Int) {
                 IconButton(
                     onClick = {
                         if (!isPlaying) {
-                            wordDisplayIndex = (wordDisplayIndex - 1).coerceAtLeast(0)
+                            val currentPosition = categoryWordIndices.indexOf(wordDisplayIndex)
+                            if (currentPosition > 0) {
+                                wordDisplayIndex = categoryWordIndices[currentPosition - 1]
+                            }
                         }
                     },
-                    enabled = !isPlaying && wordDisplayIndex > 0
+                    enabled = !isPlaying && categoryWordIndices.indexOf(wordDisplayIndex) > 0
                 ) {
-                    Icon(Icons.Filled.ArrowBack, stringResource(id = R.string.previous))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(id = R.string.previous))
                 }
                 IconButton(
                     onClick = {
-                        if (!isPlaying && allWords.isNotEmpty()) {
-                            wordDisplayIndex = (wordDisplayIndex + 1).coerceAtMost(allWords.size - 1)
+                        if (!isPlaying) {
+                            val currentPosition = categoryWordIndices.indexOf(wordDisplayIndex)
+                            if (currentPosition in 0 until categoryWordIndices.lastIndex) {
+                                wordDisplayIndex = categoryWordIndices[currentPosition + 1]
+                            }
                         }
                     },
-                    enabled = !isPlaying && wordDisplayIndex != -1 && wordDisplayIndex < allWords.size - 1
+                    enabled = !isPlaying &&
+                        categoryWordIndices.indexOf(wordDisplayIndex) in 0 until categoryWordIndices.lastIndex
                 ) {
-                    Icon(Icons.Filled.ArrowForward, stringResource(id = R.string.next))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(id = R.string.next))
                 }
             }
         }
@@ -552,7 +610,17 @@ fun DeleteConfirmationDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(navController: NavController) {
+    val context = LocalContext.current
     val viewModel: SettingsViewModel = viewModel()
+
+    fun restartApp() {
+        val restartIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        restartIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (restartIntent != null) {
+            context.startActivity(restartIntent)
+            (context as? Activity)?.finish()
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
@@ -567,7 +635,9 @@ fun SettingsScreen(navController: NavController) {
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
             if (uri != null) {
-                viewModel.importDatabase(uri)
+                viewModel.importDatabase(uri) {
+                    restartApp()
+                }
             }
         }
     )
@@ -578,7 +648,7 @@ fun SettingsScreen(navController: NavController) {
                 title = { Text(stringResource(id = R.string.settings)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, stringResource(id = R.string.back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(id = R.string.back))
                     }
                 }
             )
